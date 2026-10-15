@@ -37,9 +37,9 @@ class RegistrationFormType extends AbstractType
                 'mapped' => false,
                 'attr' => ['autocomplete' => 'new-password', 'class' => 'form-control'],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez entrer un mot de passe',
-                    ]),
+                    new NotBlank(
+                        message: 'Veuillez entrer un mot de passe',
+                    ),
                     new Length(
                         min: 6,
                         minMessage: 'Votre mot de passe doit faire au moins {{ limit }} caractères',

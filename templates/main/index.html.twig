@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Service de Stockage{% endblock %}
+
+{% block body %}
+    <div class="p-5 mb-4 bg-white rounded-3 shadow-sm mt-4 text-center">
+        <div class="container-fluid py-5">
+            <h1 class="display-5 fw-bold text-primary">Mon Service de Stockage Cloud</h1>
+            <p class="col-md-8 fs-4 mx-auto text-muted">Gérez et organisez vos fichiers en toute simplicité selon votre formule.</p>
+            <a href="{{ path('app_register') }}" class="btn btn-primary btn-lg px-4 gap-3">S'inscrire dès maintenant</a>
+        </div>
+    </div>
+{% endblock %}
