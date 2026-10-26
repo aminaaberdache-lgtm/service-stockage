@@ -1,0 +1,309 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion - MonStockage{% endblock %}
+
+
+{% block body %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0b2f6b;
+            --blue: #1450b0;
+            --blue-light: #2a7de1;
+            --line: #bcd0f0;
+            --muted: #4a5a70;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', Arial, sans-serif;
+            color: var(--navy);
+            background: linear-gradient(160deg, #dbe8fb 0%, #eef3fb 55%, #f7f9fd 100%);
+            min-height: 100vh;
+        }
+
+        .page {
+            min-height: 100vh;
+            box-sizing: border-box;
+            padding: 40px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 1040px;
+            min-height: 620px;
+            display: flex;
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(11, 47, 107, 0.18);
+        }
+
+        /* ---------- Panneau gauche ---------- */
+        .side {
+            flex: 0 0 46%;
+            position: relative;
+            box-sizing: border-box;
+            padding: 56px 40px 40px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #fff;
+            background: linear-gradient(170deg, #0b2f6b 0%, #1450b0 55%, #2a7de1 100%);
+        }
+        .side > * { position: relative; z-index: 1; }
+
+        .side-top {
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #cfe0fa;
+        }
+
+        .side-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 18px;
+            padding-right: 36px;
+        }
+        .side-logo {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .side-name { font-size: 28px; font-weight: 600; }
+        .side-text {
+            margin: 0;
+            max-width: 280px;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #dbe7fa;
+        }
+        .side-footer { font-size: 12px; color: #bcd0f0; }
+
+        .side .wave {
+            position: absolute;
+            top: 0;
+            right: -1px;
+            width: 84px;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* ---------- Formulaire ---------- */
+        .form-side {
+            flex: 1 1 54%;
+            box-sizing: border-box;
+            padding: 48px 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .tabs {
+            align-self: center;
+            display: flex;
+            background: #eaf1fc;
+            border-radius: 999px;
+            padding: 4px;
+            margin-bottom: 32px;
+        }
+        .tabs span,
+        .tabs a {
+            padding: 9px 28px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .tabs span { background: var(--blue); color: #fff; }
+        .tabs a { color: var(--blue); }
+
+        .form-side h1 {
+            margin: 0 0 6px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .subtitle {
+            margin: 0 0 32px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .alert-error {
+            margin-bottom: 20px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #fdecec;
+            color: #9b1c1c;
+            font-size: 14px;
+        }
+        .alert-info {
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .field { margin-bottom: 22px; }
+        .field label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid var(--line);
+        }
+        .input-wrap:focus-within { border-bottom-color: var(--blue); }
+        .input-wrap input {
+            flex: 1;
+            height: 44px;
+            border: 0;
+            background: transparent;
+            font-family: inherit;
+            font-size: 15px;
+            color: var(--navy);
+        }
+        .input-wrap input:focus { outline: none; }
+        .input-wrap input::placeholder { color: #5b6b82; }
+
+        .btn-login {
+            width: 100%;
+            height: 50px;
+            margin-top: 8px;
+            border: 0;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--blue), var(--blue-light));
+            color: #fff;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(20, 80, 176, .28);
+        }
+        .btn-login:hover { filter: brightness(1.08); }
+
+        .register {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .register a { color: #1b57b5; font-weight: 600; }
+        .register a:hover { color: var(--navy); }
+
+        /* ---------- Mobile ---------- */
+        @media (max-width: 820px) {
+            .side { display: none; }
+            .form-side { padding: 36px 24px; }
+        }
+    </style>
+
+<div class="page">
+    <div class="login-card">
+
+        <!-- Panneau gauche -->
+        <div class="side">
+            <div class="side-top">Bienvenue sur</div>
+
+            <div class="side-center">
+                <div class="side-logo">
+                    <svg aria-hidden="true" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#1450b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    </svg>
+                </div>
+                <div class="side-name">MonStockage</div>
+                <p class="side-text">Votre espace de stockage personnel, sécurisé et organisé en dossiers.</p>
+            </div>
+
+            <div class="side-footer">© {{ 'now'|date('Y') }} MonStockage</div>
+
+            <!-- Bord ondulé -->
+            <svg class="wave" aria-hidden="true" viewBox="0 0 100 600" preserveAspectRatio="none">
+                <path d="M100 0 L100 600 L28 600 C70 530 14 460 48 390 C82 320 22 250 52 180 C78 120 30 70 56 0 Z" fill="#ffffff" fill-opacity="0.28"/>
+                <path d="M100 0 L100 600 L52 600 C84 540 38 470 66 400 C92 335 44 262 70 195 C90 140 56 70 76 0 Z" fill="#ffffff"/>
+            </svg>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="form-side">
+            <div class="tabs">
+                <span>Connexion</span>
+                <a href="{{ path('app_register') }}">Inscription</a>
+            </div>
+
+            <h1>Connexion</h1>
+            <p class="subtitle">Identifiez-vous pour accéder à votre espace.</p>
+
+            <form method="post">
+                {% if error %}
+                    <div class="alert-error" role="alert">
+                        {% if error.messageKey == 'Invalid credentials.' %}
+                            Identifiants incorrects, veuillez réessayer.
+                        {% else %}
+                            {{ error.messageKey|trans(error.messageData, 'security') }}
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if app.user %}
+                    <div class="alert-info">
+                        Vous êtes connecté en tant que {{ app.user.userIdentifier }},
+                        <a href="{{ logout_path() }}">Déconnexion</a>
+                    </div>
+                {% endif %}
+
+                <!-- E-mail -->
+                <div class="field">
+                    <label for="username">Adresse e-mail</label>
+                    <div class="input-wrap">
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1450b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
+                        </svg>
+                        <input type="email" name="_username" id="username" value="{{ last_username }}"
+                               placeholder="nom@exemple.fr" autocomplete="email" required autofocus>
+                    </div>
+                </div>
+
+                <!-- Mot de passe -->
+                <div class="field">
+                    <label for="password">Mot de passe</label>
+                    <div class="input-wrap">
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1450b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+                        </svg>
+                        <input type="password" name="_password" id="password"
+                               placeholder="••••••••" autocomplete="current-password" required>
+                    </div>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit" class="btn-login">Se connecter</button>
+            </form>
+
+            <div class="register">
+                Pas encore de compte ?
+                <a href="{{ path('app_register') }}">Créer un compte</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
