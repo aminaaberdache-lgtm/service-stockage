@@ -19,7 +19,14 @@
             margin: 0;
             font-family: 'Poppins', Arial, sans-serif;
             color: var(--navy);
-            background: linear-gradient(160deg, #dbe8fb 0%, #eef3fb 55%, #f7f9fd 100%);
+            background-color: #0b2f6b;
+            background-image:
+                linear-gradient(160deg, rgba(11,47,107,.55) 0%, rgba(20,80,176,.35) 100%),
+                url('/images/datacenter.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
             min-height: 100vh;
         }
 
@@ -40,7 +47,7 @@
             background: #fff;
             border-radius: 24px;
             overflow: hidden;
-            box-shadow: 0 24px 60px rgba(11, 47, 107, 0.18);
+            box-shadow: 0 30px 80px rgba(6, 24, 56, 0.45);
         }
 
         /* ---------- Panneau gauche ---------- */
@@ -111,24 +118,6 @@
             justify-content: center;
         }
 
-        .tabs {
-            align-self: center;
-            display: flex;
-            background: #eaf1fc;
-            border-radius: 999px;
-            padding: 4px;
-            margin-bottom: 32px;
-        }
-        .tabs span,
-        .tabs a {
-            padding: 9px 28px;
-            border-radius: 999px;
-            font-size: 14px;
-            font-weight: 500;
-            text-decoration: none;
-        }
-        .tabs span { background: var(--blue); color: #fff; }
-        .tabs a { color: var(--blue); }
 
         .form-side h1 {
             margin: 0 0 6px;
@@ -243,10 +232,6 @@
 
         <!-- Formulaire -->
         <div class="form-side">
-            <div class="tabs">
-                <span>Connexion</span>
-                <a href="{{ path('app_register') }}">Inscription</a>
-            </div>
 
             <h1>Connexion</h1>
             <p class="subtitle">Identifiez-vous pour accéder à votre espace.</p>
