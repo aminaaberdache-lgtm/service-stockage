@@ -30,6 +30,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $nom = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    private ?string $prenom = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $formule = null;
 
     #[ORM\Column]
@@ -58,16 +61,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setEmail(string $email): static
     {
-        $this->email =$email;
+        $this->email = $email;
 
         return $this;
     }
 
-    /**
-     * A visual identifier that represents this user.
-     *
-     * @see UserInterface
-     */
     public function getUserIdentifier(): string
     {
         return (string) $this->email;
@@ -80,7 +78,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setPassword(string $password): static
     {
-        $this->password =$password;
+        $this->password = $password;
 
         return $this;
     }
@@ -92,7 +90,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setNom(string $nom): static
     {
-        $this->nom =$nom;
+        $this->nom = $nom;
+
+        return $this;
+    }
+
+    public function getPrenom(): ?string
+    {
+        return $this->prenom;
+    }
+
+    public function setPrenom(string $prenom): static
+    {
+        $this->prenom = $prenom;
 
         return $this;
     }
@@ -104,15 +114,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setFormule(string $formule): static
     {
-        $this->formule =$formule;
+        $this->formule = $formule;
 
         return $this;
     }
 
     public function getRoles(): array
     {
-        $roles =$this->roles;
-        // Garantir que chaque utilisateur a au moins ROLE_USER
+        $roles = $this->roles;
         $roles[] = 'ROLE_USER';
 
         return array_unique($roles);
@@ -120,17 +129,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setRoles(array $roles): static
     {
-        $this->roles =$roles;
+        $this->roles = $roles;
 
         return $this;
     }
 
-    /**
-     * @see UserInterface
-     */
     public function eraseCredentials(): void
     {
-        // Si tu stockes des données sensibles temporaires, nettoie-les ici
     }
 
     /**
@@ -154,7 +159,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeFolder(Folder $folder): static
     {
         if ($this->folders->removeElement($folder)) {
-            if ($folder->getUser() === $this) {$folder->setUser(null);
+            if ($folder->getUser() === $this) {
+                $folder->setUser(null);
             }
         }
 
