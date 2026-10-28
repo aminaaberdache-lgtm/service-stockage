@@ -166,4 +166,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
+
+    /**
+     * Quota de stockage en octets, selon la formule choisie.
+     */
+    public function getQuotaOctets(): int
+    {
+        $mo = match ($this->formule) {
+            '1Mo' => 1,
+            '100Mo' => 100,
+            default => 10,
+        };
+
+        return $mo * 1024 * 1024;
+    }
 }

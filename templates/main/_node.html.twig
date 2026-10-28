@@ -1,0 +1,52 @@
+{# Une ligne de dossier + (récursivement) ses sous-dossiers et ses fichiers #}
+{% set estRacine = folder.parent is null %}
+{% set nb = folder.nbFichiersTotal %}
+
+<li class="row {{ estRacine ? 'root' : 'dir' }}" style="--d: {{ depth }}">
+    <span class="name">
+        <svg class="ic {{ estRacine ? 'root' : 'dir' }}" aria-hidden="true"><use href="#{{ estRacine ? 'i-home' : 'i-folder' }}"/></svg>
+        <span>{{ estRacine ? 'Racine' : folder.nom }}</span>
+    </span>
+    <span class="meta">{{ nb }} fichier{{ nb > 1 ? 's' : '' }}</span>
+    <span class="date"></span>
+    <span class="acts">
+        <button type="button" class="act" title="Nouveau dossier" aria-label="Nouveau dossier"
+                data-open="new" data-id="{{ folder.id }}" data-nom="{{ estRacine ? 'Racine' : folder.nom }}">
+            <svg aria-hidden="true"><use href="#i-newdir"/></svg>
+        </button>
+        <button type="button" class="act" title="Uploader un fichier" aria-label="Uploader un fichier"
+                data-open="up" data-id="{{ folder.id }}" data-nom="{{ estRacine ? 'Racine' : folder.nom }}">
+            <svg aria-hidden="true"><use href="#i-upload"/></svg>
+        </button>
+        {% if not estRacine %}
+            <button type="button" class="act danger" title="Supprimer le dossier" aria-label="Supprimer le dossier"
+                    data-open="delfolder" data-url="{{ path('app_dossier_supprimer', {id: folder.id}) }}" data-nom="{{ folder.nom }}">
+                <svg aria-hidden="true"><use href="#i-trash"/></svg>
+            </button>
+        {% endif %}
+    </span>
+</li>
+
+{% for sous in folder.folders %}
+    {% include 'main/_node.html.twig' with {folder: sous, depth: depth + 1} only %}
+{% endfor %}
+
+{% for f in folder.fichiers %}
+    <li class="row file" style="--d: {{ depth + 1 }}">
+        <span class="name">
+            <svg class="ic file" aria-hidden="true"><use href="#i-file"/></svg>
+            <span>{{ f.nom }}</span>
+        </span>
+        <span class="meta">{{ f.tailleLisible }}</span>
+        <span class="date">{{ f.dateUpload|date('d/m/Y') }}</span>
+        <span class="acts">
+            <a class="act" href="{{ path('app_fichier_telecharger', {id: f.id}) }}" title="Télécharger" aria-label="Télécharger {{ f.nom }}">
+                <svg aria-hidden="true"><use href="#i-download"/></svg>
+            </a>
+            <button type="button" class="act danger" title="Supprimer le fichier" aria-label="Supprimer le fichier"
+                    data-open="delfile" data-url="{{ path('app_fichier_supprimer', {id: f.id}) }}" data-nom="{{ f.nom }}">
+                <svg aria-hidden="true"><use href="#i-trash"/></svg>
+            </button>
+        </span>
+    </li>
+{% endfor %}

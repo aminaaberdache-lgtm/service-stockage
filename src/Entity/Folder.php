@@ -26,14 +26,23 @@ class Folder
     private ?self $parent = null;
 
     /**
+     * Sous-dossiers : supprimés avec leur parent.
      * @var Collection<int, self>
      */
-    #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'parent')]
+    #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'parent', cascade: ['remove'])]
     private Collection $folders;
+
+    /**
+     * Fichiers du dossier : supprimés avec le dossier.
+     * @var Collection<int, Fichier>
+     */
+    #[ORM\OneToMany(targetEntity: Fichier::class, mappedBy: 'folder', cascade: ['remove'])]
+    private Collection $fichiers;
 
     public function __construct()
     {
         $this->folders = new ArrayCollection();
+        $this->fichiers = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -105,5 +114,49 @@ class Folder
         }
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, Fichier>
+     */
+    public function getFichiers(): Collection
+    {
+        return $this->fichiers;
+    }
+
+    public function addFichier(Fichier $fichier): static
+    {
+        if (!$this->fichiers->contains($fichier)) {
+            $this->fichiers->add($fichier);
+            $fichier->setFolder($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFichier(Fichier $fichier): static
+    {
+        if ($this->fichiers->removeElement($fichier)) {
+            if ($fichier->getFolder() === $this) {
+                $fichier->setFolder(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * Nombre total de fichiers, sous-dossiers compris
+     * (information affichée à côté de chaque dossier).
+     */
+    public function getNbFichiersTotal(): int
+    {
+        $total = $this->fichiers->count();
+
+        foreach ($this->folders as $sousDossier) {
+            $total += $sousDossier->getNbFichiersTotal();
+        }
+
+        return $total;
     }
 }
