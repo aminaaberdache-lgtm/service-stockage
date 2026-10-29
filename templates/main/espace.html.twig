@@ -142,7 +142,7 @@
 </dialog>
 
 <dialog id="dlg-up">
-    <form method="post" action="{{ path('app_fichier_upload') }}" enctype="multipart/form-data">
+    <form id="form-upload" data-restant="{{ restant_octets }}" method="post" action="{{ path('app_fichier_upload') }}" enctype="multipart/form-data">
         <h2>Uploader un fichier</h2>
         <p>Ajouté dans « <span data-nom></span> ». Espace restant : {{ restant_txt }}.</p>
         <input type="hidden" name="_token" value="{{ csrf_token('espace') }}">
@@ -173,6 +173,7 @@
 <dialog id="dlg-quota">
     <form method="post" action="{{ path('app_quota') }}">
         <h2>Modifier mon quota</h2>
+        <p id="quota-msg" style="display:none; color:#b42318; font-weight:500;"></p>
         <p>Choisissez votre formule. Une demande sera envoyée à l’administrateur.</p>
         <input type="hidden" name="_token" value="{{ csrf_token('espace') }}">
         <div class="formules">
@@ -205,5 +206,20 @@
     {% if app.request.query.get('quota') %}
     document.getElementById('dlg-quota').showModal();
     {% endif %}
+
+    // Refuse tout de suite un fichier trop gros, sans l'envoyer au serveur
+var formUp = document.getElementById('form-upload');
+formUp.addEventListener('submit', function (e) {
+    var f = formUp.querySelector('input[type=file]').files[0];
+    if (f && f.size > parseInt(formUp.dataset.restant, 10)) {
+        e.preventDefault();
+        var mo = (f.size / 1048576).toFixed(1).replace('.', ',');
+        var msg = document.getElementById('quota-msg');
+        msg.textContent = 'Le fichier « ' + f.name + ' » (' + mo + ' Mo) dépasse votre espace restant.';
+        msg.style.display = 'block';
+        document.getElementById('dlg-up').close();
+        document.getElementById('dlg-quota').showModal();
+    }
+});
 </script>
 {% endblock %}

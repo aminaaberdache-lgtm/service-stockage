@@ -42,6 +42,7 @@ class EspaceController extends AbstractController
             'utilise_txt' => Taille::lisible($utilise),
             'quota_txt' => Taille::lisible($quota),
             'restant_txt' => Taille::lisible(max(0, $quota - $utilise)),
+            'restant_octets' => max(0, $quota - $utilise),
             'pourcentage' => $quota > 0 ? min(100, (int) round($utilise / $quota * 100)) : 0,
         ]);
     }
@@ -123,7 +124,7 @@ class EspaceController extends AbstractController
     {
         $this->dossierDeLUtilisateur($fichier->getFolder());
         $chemin = $this->cheminDisque($fichier);
-        
+
         if (!is_file($chemin)) {
             throw $this->createNotFoundException('Fichier introuvable sur le disque.');
         }
@@ -181,6 +182,7 @@ class EspaceController extends AbstractController
         } elseif ($formule === $user->getFormule()) {
             $this->addFlash('error', 'C\'est déjà votre formule actuelle.');
         } else {
+            // TODO (étape suivante) : envoyer l'e-mail à l'administrateur et à l'utilisateur
             $this->addFlash('success', 'Votre demande pour la formule ' . $formule . ' a bien été enregistrée.');
         }
 
