@@ -50,7 +50,12 @@ class AppAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($targetPath);
         }
 
-        // Sinon : son espace de stockage
+        // L'administrateur arrive sur la liste des comptes
+        if (in_array('ROLE_ADMIN', $token->getRoleNames(), true)) {
+            return new RedirectResponse($this->urlGenerator->generate('app_admin'));
+        }
+
+        // Un utilisateur arrive sur son espace de stockage
         return new RedirectResponse($this->urlGenerator->generate('app_espace'));
     }
 
