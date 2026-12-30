@@ -141,6 +141,15 @@
         color: var(--muted);
     }
 
+    .alert-success {
+        margin-bottom: 20px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #eaf7ee;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+        font-size: 14px;
+    }
     .alert-error {
         margin-bottom: 20px;
         padding: 10px 14px;
@@ -267,6 +276,12 @@
             <p class="subtitle">Identifiez-vous pour accéder à votre espace.</p>
 
             <form method="post">
+                {% for message in app.flashes('success') %}
+                    <div class="alert-success" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
                 {% if error %}
                     <div class="alert-error" role="alert">
                         {% if error.messageKey == 'Invalid credentials.' %}
