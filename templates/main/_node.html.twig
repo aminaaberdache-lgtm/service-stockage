@@ -35,7 +35,13 @@
     <li class="row file" style="--d: {{ depth + 1 }}">
         <span class="name">
             <svg class="ic file" aria-hidden="true"><use href="#i-file"/></svg>
-            <span>{{ f.nom }}</span>
+            <span>
+                <a href="{{ path('app_fichier_telecharger', {id: f.id}) }}"
+                   class="text-reset"
+                   title="Télécharger {{ f.nom }}">
+                   {{ f.nom }}
+                 </a>
+            </span>
         </span>
         <span class="meta">{{ f.tailleLisible }}</span>
         <span class="date">{{ f.dateUpload|date('d/m/Y') }}</span>
