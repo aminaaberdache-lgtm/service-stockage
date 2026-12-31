@@ -7,6 +7,7 @@ use App\Entity\Folder;
 use App\Entity\User;
 use App\Repository\FichierRepository;
 use App\Repository\FolderRepository;
+use App\Service\QuotaMailer;
 use App\Service\Taille;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,6 +16,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -28,6 +30,7 @@ class EspaceController extends AbstractController
         $user = $this->getUser();
 
         $racine = $folders->findOneBy(['user' => $user, 'parent' => null]);
+
         if (!$racine) {
             $racine = (new Folder())->setNom('Racine')->setUser($user)->setParent(null);
             $em->persist($racine);
@@ -51,26 +54,34 @@ class EspaceController extends AbstractController
     public function nouveauDossier(Request $request, FolderRepository $folders, EntityManagerInterface $em): Response
     {
         $this->verifierToken($request);
+
         $parent = $this->dossierDeLUtilisateur($folders->find((int) $request->request->get('parent')));
         $nom = trim((string) $request->request->get('nom'));
 
         if (!preg_match('/^[\p{L}\p{N}][\p{L}\p{N} ._\-()]{0,49}$/u', $nom)) {
             $this->addFlash('error', 'Nom de dossier invalide : lettres, chiffres, espaces, . _ - ( ) uniquement (50 caractères max).');
+
             return $this->redirectToRoute('app_espace');
         }
 
         foreach ($parent->getFolders() as $existant) {
             if (mb_strtolower($existant->getNom()) === mb_strtolower($nom)) {
                 $this->addFlash('error', 'Un dossier « ' . $nom . ' » existe déjà ici.');
+
                 return $this->redirectToRoute('app_espace');
             }
         }
 
-        $dossier = (new Folder())->setNom($nom)->setUser($this->getUser())->setParent($parent);
+        $dossier = (new Folder())
+            ->setNom($nom)
+            ->setUser($this->getUser())
+            ->setParent($parent);
+
         $em->persist($dossier);
         $em->flush();
 
         $this->addFlash('success', 'Dossier « ' . $nom . ' » créé.');
+
         return $this->redirectToRoute('app_espace');
     }
 
@@ -79,17 +90,22 @@ class EspaceController extends AbstractController
     {
         if ($request->request->count() === 0 && $request->files->count() === 0) {
             $this->addFlash('error', 'Fichier trop volumineux pour la configuration du serveur.');
+
             return $this->redirectToRoute('app_espace');
         }
 
         $this->verifierToken($request);
+
         /** @var User $user */
         $user = $this->getUser();
+
         $dossier = $this->dossierDeLUtilisateur($folders->find((int) $request->request->get('folder')));
 
         $upload = $request->files->get('fichier');
+
         if (!$upload instanceof UploadedFile || !$upload->isValid()) {
             $this->addFlash('error', 'Erreur pendant l\'envoi du fichier.');
+
             return $this->redirectToRoute('app_espace');
         }
 
@@ -97,13 +113,16 @@ class EspaceController extends AbstractController
         $nomOriginal = mb_substr($upload->getClientOriginalName(), 0, 255);
 
         $utilise = $fichiers->tailleTotale($user);
+
         if ($utilise + $taille > $user->getQuotaOctets()) {
             $this->addFlash('error', 'Quota dépassé : « ' . $nomOriginal . ' » (' . Taille::lisible($taille) . ') ne rentre pas dans votre espace.');
+
             return $this->redirectToRoute('app_espace', ['quota' => 1]);
         }
 
         $dossierDisque = $this->getParameter('kernel.project_dir') . '/var/uploads/' . $user->getId();
         $nomDisque = bin2hex(random_bytes(16));
+
         $upload->move($dossierDisque, $nomDisque);
 
         $fichier = (new Fichier())
@@ -112,10 +131,12 @@ class EspaceController extends AbstractController
             ->setDateUpload(new \DateTimeImmutable())
             ->setCheminStockage($nomDisque)
             ->setFolder($dossier);
+
         $em->persist($fichier);
         $em->flush();
 
         $this->addFlash('success', 'Fichier « ' . $nomOriginal . ' » ajouté.');
+
         return $this->redirectToRoute('app_espace');
     }
 
@@ -123,6 +144,7 @@ class EspaceController extends AbstractController
     public function telecharger(Fichier $fichier): Response
     {
         $this->dossierDeLUtilisateur($fichier->getFolder());
+
         $chemin = $this->cheminDisque($fichier);
 
         if (!is_file($chemin)) {
@@ -131,6 +153,7 @@ class EspaceController extends AbstractController
 
         $reponse = new BinaryFileResponse($chemin);
         $reponse->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $fichier->getNom());
+
         return $reponse;
     }
 
@@ -141,11 +164,14 @@ class EspaceController extends AbstractController
         $this->dossierDeLUtilisateur($fichier->getFolder());
 
         $nom = $fichier->getNom();
+
         $this->effacerDuDisque($fichier);
+
         $em->remove($fichier);
         $em->flush();
 
         $this->addFlash('success', 'Fichier « ' . $nom . ' » supprimé.');
+
         return $this->redirectToRoute('app_espace');
     }
 
@@ -157,24 +183,31 @@ class EspaceController extends AbstractController
 
         if ($dossier->getParent() === null) {
             $this->addFlash('error', 'Le dossier racine ne peut pas être supprimé.');
+
             return $this->redirectToRoute('app_espace');
         }
 
         $nom = $dossier->getNom();
+
         $this->effacerFichiersDuDossier($dossier);
+
         $em->remove($dossier);
         $em->flush();
 
         $this->addFlash('success', 'Dossier « ' . $nom . ' » supprimé avec son contenu.');
+
         return $this->redirectToRoute('app_espace');
     }
 
+    // Demande de modification du quota (points 5.8 et 5.9)
     #[Route('/quota', name: 'app_quota', methods: ['POST'])]
-    public function quota(Request $request): Response
+    public function quota(Request $request, QuotaMailer $quotaMailer): Response
     {
         $this->verifierToken($request);
+
         /** @var User $user */
         $user = $this->getUser();
+
         $formule = (string) $request->request->get('formule');
 
         if (!in_array($formule, ['1Mo', '10Mo', '100Mo'], true)) {
@@ -182,8 +215,20 @@ class EspaceController extends AbstractController
         } elseif ($formule === $user->getFormule()) {
             $this->addFlash('error', 'C\'est déjà votre formule actuelle.');
         } else {
-            // TODO (étape suivante) : envoyer l'e-mail à l'administrateur et à l'utilisateur
-            $this->addFlash('success', 'Votre demande pour la formule ' . $formule . ' a bien été enregistrée.');
+            try {
+                // Envoi des e-mails à l'administrateur et à l'utilisateur
+                $quotaMailer->envoyerDemande($user, $formule);
+
+                $this->addFlash(
+                    'success',
+                    'Votre demande pour la formule ' . $formule . ' a bien été transmise.'
+                );
+            } catch (TransportExceptionInterface | \RuntimeException $e) {
+                $this->addFlash(
+                    'error',
+                    'L\'envoi des e-mails n\'a pas pu être terminé. Veuillez réessayer.'
+                );
+            }
         }
 
         return $this->redirectToRoute('app_espace');
@@ -201,6 +246,7 @@ class EspaceController extends AbstractController
         if (!$dossier || $dossier->getUser() !== $this->getUser()) {
             throw $this->createNotFoundException();
         }
+
         return $dossier;
     }
 
@@ -214,6 +260,7 @@ class EspaceController extends AbstractController
     private function effacerDuDisque(Fichier $fichier): void
     {
         $chemin = $this->cheminDisque($fichier);
+
         if (is_file($chemin)) {
             @unlink($chemin);
         }
@@ -224,6 +271,7 @@ class EspaceController extends AbstractController
         foreach ($dossier->getFichiers() as $fichier) {
             $this->effacerDuDisque($fichier);
         }
+
         foreach ($dossier->getFolders() as $sousDossier) {
             $this->effacerFichiersDuDossier($sousDossier);
         }
