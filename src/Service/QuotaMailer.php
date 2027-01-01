@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
@@ -12,6 +13,8 @@ class QuotaMailer
     public function __construct(
         private MailerInterface $mailer,
         private UserRepository $userRepository,
+        #[Autowire('%env(MAILER_FROM)%')]
+        private string $expediteur,
     ) {
     }
 
@@ -26,10 +29,9 @@ class QuotaMailer
             throw new \RuntimeException('Aucun administrateur trouvé.');
         }
 
-        // Notification aux administrateurs
         foreach ($administrateurs as $admin) {
             $emailAdmin = (new Email())
-                ->from('no-reply@a-storage.test')
+                ->from($this->expediteur)
                 ->to($admin->getEmail())
                 ->subject('Nouvelle demande de modification de quota')
                 ->text(
@@ -41,9 +43,8 @@ class QuotaMailer
             $this->mailer->send($emailAdmin);
         }
 
-        // Confirmation envoyée à l'utilisateur
         $emailUser = (new Email())
-            ->from('no-reply@a-storage.test')
+            ->from($this->expediteur)
             ->to($user->getEmail())
             ->subject('Confirmation de votre demande de quota')
             ->text(
